@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OPERATION FAUNA — Form, Check & Bot</title>
+  <style>
+    :root{--bg:#f6fbf7;--card:#ffffff;--accent:#1e7f4c;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:#0b1320}
+    header{height:64px;background:#0b1320;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+    header h1{font-size:18px;margin:0}
+    .container{padding:18px;max-width:1100px;margin:18px auto}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 8px 24px rgba(2,6,23,0.06);margin-top:12px}
+    .btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid #ddd;color:#111}
+    .btn.small{padding:4px 8px;font-size:12px;border-radius:6px}
+    .btn.accept{background:#16a34a}
+    .btn.decline{background:#dc2626}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{font-size:13px;font-weight:600}
+    input[type=text], input[type=password], select{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef0}
+    .full{grid-column:1/-1}
+    .muted{color:var(--muted);font-size:13px}
+    .list{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+    .list-item{padding:12px;border-radius:10px;background:#fff;border:1px solid #e9f3ee}
+    .status{margin-top:6px;font-weight:700}
+    .accepted{color:#16a34a}
+    .declined{color:#dc2626}
+    .fauna-btn{position:fixed;right:18px;bottom:18px;width:64px;height:64px;border-radius:50%;background:#ffebcd;border:4px solid #1e7f4c;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
+    .fauna-window{position:fixed;right:18px;bottom:94px;width:360px;height:440px;border-radius:12px;background:#fff;box-shadow:0 20px 60px rgba(2,6,23,0.18);overflow:hidden;display:none;flex-direction:column}
+    .fauna-header{background:linear-gradient(90deg,#1e7f4c,#0b8f61);color:#fff;padding:10px;font-weight:700}
+    .fauna-squares{display:flex;gap:8px;padding:10px;background:#f7faf8}
+    .square{flex:1;background:#fff;border-radius:8px;padding:8px;text-align:center;border:1px solid #e6efe9;cursor:pointer;font-size:13px}
+    .fauna-messages{flex:1;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px;background:#f5f8f6}
+    .msg{max-width:80%;padding:8px 10px;border-radius:12px}
+    .msg.user{align-self:flex-end;background:#1e293b;color:#fff}
+    .msg.bot{align-self:flex-start;background:#fff;border:1px solid #eef3ee;white-space:pre-wrap}
+    .fauna-input{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #eee}
+    .fauna-input input{flex:1;padding:8px;border-radius:8px;border:1px solid #e6eef0}
+    .placeholder-fade::placeholder{opacity:0.5}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OPERATION FAUNA</h1>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button id="openStart" class="btn">Start Form</button>
+      <button id="openCheck" class="btn ghost">Check Forms</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Start Form -->
+    <section id="startFormSection" class="card hidden">
+      <h3>Join Operation Fauna — Application Form</h3>
+      <form id="faunaForm">
+        <div class="form-grid">
+          <div class="full"><label>Your name *</label><input type="text" name="name" required></div>
+          <div class="full"><label>What do you know about animals? *</label><input type="text" name="knowledge" required></div>
+          <div class="full"><label>Have you handled animals before? *</label><select name="handled" required><option value="">-- Select --</option><option>Yes, I know how to hold a bird, feed it and I know how to take care of pets</option><option>No, I don't know anything about animals</option></select></div>
+          <div class="full"><label>Do you have pets in your house? *</label><select name="pets" required><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
+          <div class="full"><label>Would you like to join Operation Fauna? *</label><select name="join" required><option value="">-- Select --</option><option>Yes</option><option>No</option></select></div>
+          <div class="full"><label>How much interest would you show if you were in Operation Fauna?</label><input type="text" name="interest"></div>
+          <div class="full"><label>Will you have time to complete all the tasks?</label><select name="time"><option value="">-- Select --</option><option>Yes</option><option>No</option><option>Maybe</option></select></div>
+          <div class="full" style="text-align:right"><button type="submit" class="btn">Submit</button></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Check Forms -->
+    <section id="checkFormsSection" class="card hidden">
+      <h3>Check Forms (admin)</h3>
+      <input id="adminPass" type="password" placeholder="Enter passcode">
+      <button id="unlockBtn" class="btn">Unlock</button>
+      <div id="adminInfo" class="muted hidden"></div>
+      <div id="formsArea" class="hidden">
+        <div id="formsList" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fauna Bot -->
+  <div class="fauna-btn" id="faunaBtn">F</div>
+  <div class="fauna-window" id="faunaWindow">
+    <div class="fauna-header">FAUNA</div>
+    <div class="fauna-squares" id="faunaSquares"></div>
+    <div class="fauna-messages" id="faunaMessages"></div>
+    <div class="fauna-input"><input id="faunaInput" class="placeholder-fade" type="text" placeholder="Ask: HOW TO FILL A FORM?"><button id="faunaSend" class="btn">Send</button></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY='fauna_forms_v1';
+    function loadForms(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){return[]}}
+    function saveForms(list){localStorage.setItem(STORAGE_KEY,JSON.stringify(list))}
+
+    const faunaForm=document.getElementById('faunaForm');
+    const startFormSection=document.getElementById('startFormSection');
+    function showSection(section){startFormSection.classList.add('hidden');document.getElementById('checkFormsSection').classList.add('hidden');if(section==='start')startFormSection.classList.remove('hidden');if(section==='check')document.getElementById('checkFormsSection').classList.remove('hidden');}
+
+    document.getElementById('openStart').onclick=()=>showSection('start');
+    faunaForm.onsubmit=(e)=>{e.preventDefault();const fd=new FormData(faunaForm);const obj={};for(const [k,v] of fd.entries())obj[k]=v;obj.id='f-'+Date.now();obj.timestamp=new Date().toLocaleString();obj.status='';const arr=loadForms();arr.unshift(obj);saveForms(arr);faunaForm.reset();alert('THANK YOU — WE WILL REACH OUT TO YOU🐶');}
+
+    const ADMIN_CODES={'admin4560':'ADIT','admin8840':'KANISHIK','admin9985':'SRIYAAN','admin8852':'SHREETHI','admin3048':'','admin6721':'','admin6567':'','admin1530':'','admin7409':'','admin8624':'','admin5901':'','admin4378':'','admin2196':'','admin8053':'','admin3462':'','admin9740':'','admin6825':'','admin1207':'','admin5319':''};
+
+    document.getElementById('openCheck').onclick=()=>showSection('check');
+    document.getElementById('unlockBtn').onclick=()=>{const code=document.getElementById('adminPass').value.trim();if(ADMIN_CODES[code]!==undefined){document.getElementById('adminInfo').classList.remove('hidden');document.getElementById('adminInfo').textContent='Logged in as '+(ADMIN_CODES[code]||code);document.getElementById('formsArea').classList.remove('hidden');refreshFormsList();}else alert('Invalid passcode');}
+
+    function refreshFormsList(){const list=document.getElementById('formsList');list.innerHTML='';const arr=loadForms();if(arr.length===0){list.innerHTML='<div class="muted">No submissions</div>';return}arr.forEach(f=>{const d=document.createElement('div');d.className='list-item';let statusHTML='';if(f.status==='ACCEPTED'){statusHTML='<div class="status accepted">Status: ACCEPTED ✅</div>'}else if(f.status==='DECLINED'){statusHTML='<div class="status declined">Status: NOT ACCEPTED ❌</div>'}else{statusHTML=`<button class="btn small accept" onclick="setStatus('${f.id}','ACCEPTED')">Accept</button> <button class="btn small decline" onclick="setStatus('${f.id}','DECLINED')">Decline</button>`}
+        d.innerHTML=`<strong>${f.name}</strong> (${f.timestamp})<br>Knowledge: ${f.knowledge||''}<br>Handled: ${f.handled||''}<br>Pets: ${f.pets||''}<br>Join: ${f.join||''}<br>Interest: ${f.interest||''}<br>Time: ${f.time||''}<br>${statusHTML}<br><button onclick="downloadForm('${f.id}')">Download</button> <button onclick="deleteForm('${f.id}')">Delete</button>`;list.appendChild(d);})}
+
+    function setStatus(id,status){let arr=loadForms();const idx=arr.findIndex(x=>x.id===id);if(idx>-1){arr[idx].status=status;saveForms(arr);refreshFormsList();}}
+    function downloadForm(id){const arr=loadForms();const f=arr.find(x=>x.id===id);if(!f)return;const txt=JSON.stringify(f,null,2);const blob=new Blob([txt],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=id+'.txt';a.click();}
+    function deleteForm(id){let arr=loadForms();arr=arr.filter(x=>x.id!==id);saveForms(arr);refreshFormsList();}
+
+    // Fauna Bot
+    const faunaBtn=document.getElementById('faunaBtn');const faunaWindow=document.getElementById('faunaWindow');const faunaSquares=document.getElementById('faunaSquares');const faunaMessages=document.getElementById('faunaMessages');const faunaInput=document.getElementById('faunaInput');const faunaSend=document.getElementById('faunaSend');
+    const SQUARES=[
+      {q:'HOW TO FILL A FORM?',a:'ITS EASY😊. ALL YOU HAVE TO DO IS CLICK START AND IT WILL TAKE YOU TO THE FORM...'},
+      {q:'WHO STARTED OPERATION FAUNA',a:'OPERATION FAUNA WAS STARTED BY Sreethi Shreedhar.'},
+      {q:'HELLO',a:'HELLO I\'M FAUNA YOUR AI BOT. IF YOU NEED ANY HELP PLEASE SELECT ANY OF THESE TEXTS.'},
+      {q:'HOW WILL I GET MY ACCOUNT AFTER FINISHING THE FORM?',a:'YOU WILL GET YOUR ACCOUNT IF THE ADMIN APPROVES YOUR FORM...'},
+      {q:'IS OPERATION FAUNA ONLY OF RESCUING ANIMALS?',a:'NO IT IS FOR RESCUING EVERY SINGLE ANIMAL OR BIRDS.'}
+    ];
+
+    function renderSquares(){faunaSquares.innerHTML='';SQUARES.forEach(s=>{const el=document.createElement('div');el.className='square';el.textContent=s.q;el.onclick=()=>{appendMsg(s.q,'user');typeBotMsg(s.a);};faunaSquares.appendChild(el);})}
+    function appendMsg(text,who){const d=document.createElement('div');d.className='msg '+(who==='user'?'user':'bot');d.textContent=text;faunaMessages.appendChild(d);faunaMessages.scrollTop=faunaMessages.scrollHeight;}
+    function typeBotMsg(text){const d=document.createElement('div');d.className='msg bot';faunaMessages.appendChild(d);let i=0;function type(){if(i<text.length){d.textContent+=text.charAt(i);i++;faunaMessages.scrollTop=faunaMessages.scrollHeight;setTimeout(type,30);} } type();}
+
+    faunaBtn.onclick=()=>{faunaWindow.style.display=faunaWindow.style.display==='flex'?'none':'flex'};
+    faunaSend.onclick=()=>handleInput();faunaInput.onkeydown=(e)=>{if(e.key==='Enter'){handleInput()}};
+    function handleInput(){const t=faunaInput.value.trim();if(!t)return;appendMsg(t,'user');const T=t.toUpperCase();const sq=SQUARES.find(s=>s.q.toUpperCase()===T);if(sq){typeBotMsg(sq.a);}else if(['HI','HELLO'].includes(T)||T.includes('FAUNA')){typeBotMsg(SQUARES[2].a);}else if(['I NEED HELP','HELP ME','HELP'].includes(T)){typeBotMsg('SURE PLEASE CHOOSE ANY OF THESE BOXES');}else{typeBotMsg('PLEASE ASK QUESTION RELATED TO THE FORM');}faunaInput.value='';}
+    renderSquares();
+  </script>
+</body>
+</html>
